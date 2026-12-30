@@ -1,14 +1,8 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="Home SOC with Wazuh" width="100%">
+<img src="docs/banner.png" alt="Home SOC with Wazuh" width="100%">
 
-<br><br>
-
-![SIEM](https://img.shields.io/badge/SIEM-Wazuh_4.14.6-d98f2b?style=flat-square&labelColor=1c1712)
-![Endpoint](https://img.shields.io/badge/Endpoint-Windows_11_Pro-5b9bd5?style=flat-square&labelColor=1c1712)
-![Telemetry](https://img.shields.io/badge/Telemetry-Sysmon_v15.21-e0a23b?style=flat-square&labelColor=1c1712)
-![Framework](https://img.shields.io/badge/Mapped_to-MITRE_ATT%26CK-d9705f?style=flat-square&labelColor=1c1712)
-![Lab](https://img.shields.io/badge/Lab-VMware_Workstation-6cc08b?style=flat-square&labelColor=1c1712)
+<br>
 
 **Collect logs from endpoints → centralize them in a SIEM → turn them into alerts → investigate like an analyst.**
 
@@ -16,7 +10,7 @@
 
 ---
 
-## 📌 Overview
+## Overview
 
 I deployed the **Wazuh** SIEM on an Ubuntu Server VM and onboarded a **Windows 11** endpoint,
 enriching its telemetry with **Sysmon** (SwiftOnSecurity config). I then simulated three common
@@ -33,10 +27,10 @@ correctly triaging a scary-looking **level-15 alert down to a false positive**.
 
 ---
 
-## 🗺️ Architecture
+## Architecture
 
 <div align="center">
-  <img src="docs/architecture.svg" alt="Log pipeline and lab architecture" width="90%">
+  <img src="docs/architecture.png" alt="How my lab works: a Windows 11 machine sends its logs to Wazuh on Ubuntu, inside a private network" width="90%">
 </div>
 
 **Lab networking:** VMs run on an isolated VMware host-only network so the lab can't touch the
@@ -44,20 +38,20 @@ home LAN. The agent ships events to the manager over encrypted TCP/1514.
 
 ---
 
-## 🔍 Detections demonstrated
+## Detections demonstrated
 
 | # | Attack simulated | MITRE technique | Key rule | Level | Write-up |
 |---|------------------|-----------------|----------|:-----:|----------|
-| 1 | Rogue local admin account created | [T1136 / T1098](https://attack.mitre.org/techniques/T1098/) — Account Manipulation | `60154` Administrators Group Changed | 🔴 **12** | [01](investigations/01-rogue-admin-account.md) |
-| 2 | Brute-force / password spray | [T1110](https://attack.mitre.org/techniques/T1110/) — Brute Force | `60204` Multiple Windows Logon Failures | 🟠 **10** | [02](investigations/02-brute-force-logins.md) |
-| 3 | Obfuscated (base64) PowerShell | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) — PowerShell | `92027` PowerShell spawned PowerShell | 🟡 **4** | [03](investigations/03-obfuscated-powershell.md) |
-| — | *(bonus)* Level-15 alert **triaged as false positive** | [T1105](https://attack.mitre.org/techniques/T1105/) — Ingress Tool Transfer | `92213` Executable dropped in malware folder | ⚪ FP | [03](investigations/03-obfuscated-powershell.md#false-positive-triage) |
+| 1 | Rogue local admin account created | [T1136 / T1098](https://attack.mitre.org/techniques/T1098/) — Account Manipulation | `60154` Administrators Group Changed | **12** | [01](investigations/01-rogue-admin-account.md) |
+| 2 | Brute-force / password spray | [T1110](https://attack.mitre.org/techniques/T1110/) — Brute Force | `60204` Multiple Windows Logon Failures | **10** | [02](investigations/02-brute-force-logins.md) |
+| 3 | Obfuscated (base64) PowerShell | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) — PowerShell | `92027` PowerShell spawned PowerShell | **4** | [03](investigations/03-obfuscated-powershell.md) |
+| — | *(bonus)* Level-15 alert **triaged as false positive** | [T1105](https://attack.mitre.org/techniques/T1105/) — Ingress Tool Transfer | `92213` Executable dropped in malware folder | FP | [03](investigations/03-obfuscated-powershell.md#false-positive-triage) |
 
 Each write-up follows the analyst's 5 questions: **what fired → what actually happened → who/where → MITRE technique → what I'd do next.**
 
 ---
 
-## 🖥️ The lab, built
+## The lab, built
 
 **Wazuh agent onboarded and Active** — Windows 11 Pro endpoint reporting in, with the built-in
 MITRE ATT&CK and compliance views populated:
@@ -78,7 +72,7 @@ MITRE ATT&CK and compliance views populated:
 
 ---
 
-## 🧪 How the detections were generated
+## How the detections were generated
 
 All "attacker" activity was generated **locally on the Windows endpoint** — no separate attacker VM
 needed. The exact commands are documented in [`config/attack-simulation.md`](config/attack-simulation.md).
@@ -98,14 +92,14 @@ Full step-by-step evidence for all three lives in the [investigations](investiga
 
 ---
 
-## 📂 Repository structure
+## Repository structure
 
 ```
 home-soc-wazuh/
 ├── README.md                       ← you are here
 ├── docs/
-│   ├── banner.svg                  ← hero banner
-│   ├── architecture.svg            ← architecture diagram
+│   ├── banner.png                  ← hero banner
+│   ├── architecture.png            ← architecture diagram
 │   └── screenshots/                ← all evidence (14 images)
 ├── config/
 │   ├── README.md                   ← config notes
@@ -119,7 +113,7 @@ home-soc-wazuh/
 
 ---
 
-## 🎓 What I learned
+## What I learned
 
 - **A SIEM is a correlation engine, not a log viewer.** The single most valuable moment was watching
   Wazuh turn 12 individual failed logins (level 5) into *one* "brute force" alert (level 10) — that's
@@ -131,7 +125,7 @@ home-soc-wazuh/
 - **MITRE ATT&CK gives every alert a shared language** — being able to say "this is T1110" makes an
   investigation communicable to the rest of a team.
 
-## 🚀 What I'd improve next
+## What I'd improve next
 
 - Add a **second (Linux) endpoint** with `auditd` for cross-platform coverage.
 - Integrate a **threat-intel feed** (e.g. AbuseIPDB) to auto-enrich suspicious IPs.
